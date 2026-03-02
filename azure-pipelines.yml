@@ -8,18 +8,20 @@ variables:
   buildConfiguration: 'Release'
 
 steps:
-
+# Install .NET SDK (pick 6.0, 7.0, or 8.0)
 - task: UseDotNet@2
   inputs:
     packageType: 'sdk'
-    version: '10.x'   # change if you're using 6.x or 7.x
+    version: '8.0.x'   # or 7.0.x / 6.0.x depending on your project
 
+# Restore packages
 - task: DotNetCoreCLI@2
   displayName: Restore
   inputs:
     command: 'restore'
     projects: '**/*.csproj'
 
+# Build project
 - task: DotNetCoreCLI@2
   displayName: Build
   inputs:
@@ -27,6 +29,7 @@ steps:
     projects: '**/*.csproj'
     arguments: '--configuration $(buildConfiguration)'
 
+# Publish output
 - task: DotNetCoreCLI@2
   displayName: Publish
   inputs:
@@ -34,6 +37,7 @@ steps:
     projects: '**/*.csproj'
     arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
 
+# Publish build artifacts
 - task: PublishBuildArtifacts@1
   inputs:
     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
