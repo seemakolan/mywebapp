@@ -12,7 +12,7 @@ variables:
   # Point directly to your new XML-based solution file
   solution: '/WebApplication1.slnx'
   # Point to your specific web project for the publish step
-  webProject: '**/WebApplication1/WebApplication1.csproj'
+  webProject: '/WebApplication1/WebApplication1.csproj'
   buildConfiguration: 'Release'
 
 steps:
