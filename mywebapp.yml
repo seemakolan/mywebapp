@@ -15,7 +15,6 @@ variables:
   buildConfiguration: 'Release'
 
 steps:
-- task: NuGetToolInstaller@1
 
 # Install .NET SDK (pick 6.0, 7.0, or 8.0)
 - task: UseDotNet@2
@@ -23,15 +22,22 @@ steps:
     packageType: 'sdk'
     version: '10.0.x'
 
-- task: NuGetCommand@2
+# - task: NuGetCommand@2
+#   inputs:
+#     restoreSolution: '$(solution)'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore Dependencies'
   inputs:
-    restoreSolution: '$(solution)'
+    command: 'restore'
+    projects: '$(solution)'
 
 - task: DotNetCoreCLI@2
   inputs:
     command: 'build'
     projects: '$(solution)'
     configuration: '$(buildConfiguration)'
+    arguments: '--no-restore'
 
 - task: DotNetCoreCLI@2
   inputs:
