@@ -38,7 +38,9 @@ steps:
     projects: '$(solution)'
     configuration: '$(buildConfiguration)'
     arguments: '--no-restore'
-
+- task: NuGetToolInstaller@1
+  inputs:
+    versionSpec: 
 - task: DotNetCoreCLI@2
   inputs:
     command: 'publish'
