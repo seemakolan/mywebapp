@@ -19,14 +19,14 @@ steps:
   displayName: Restore
   inputs:
     command: 'restore'
-    projects: '$(Build.SourcesDirectory)/WebApplication1/WebApplication1.csproj'
+    projects: 'WebApplication1/WebApplication1.csproj'
 
 # Build project
 - task: DotNetCoreCLI@2
   displayName: Build
   inputs:
     command: 'build'
-    projects: '$(Build.SourcesDirectory)/WebApplication1/WebApplication1.csproj'
+    projects: 'WebApplication1/WebApplication1.csproj'
     arguments: '--configuration $(buildConfiguration)'
 
 # Publish output
