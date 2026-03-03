@@ -1,7 +1,6 @@
-# ASP.NET
-# Build and test ASP.NET projects.
-# Add steps that publish symbols, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/apps/aspnet/build-aspnet-4
+
+# ASP.NET Core Build Pipeline (2026 Standards)
+# Targeting .NET 10.0 with .slnx solution format
 
 trigger:
 - master
@@ -10,45 +9,50 @@ pool:
   vmImage: 'windows-latest'
 
 variables:
-  solution: '**/*.sln'
-  buildPlatform: 'Any CPU'
+  # Point directly to your new XML-based solution file
+  solution: '**/WebApplication1.slnx'
+  # Point to your specific web project for the publish step
+  webProject: '**/WebApplication1/WebApplication1.csproj'
   buildConfiguration: 'Release'
 
 steps:
-
-# Install .NET SDK (pick 6.0, 7.0, or 8.0)
+# 1. Install the .NET 10 SDK
 - task: UseDotNet@2
+  displayName: 'Install .NET 10 SDK'
   inputs:
     packageType: 'sdk'
     version: '10.0.x'
 
-# - task: NuGetCommand@2
-#   inputs:
-#     restoreSolution: '$(solution)'
-
+# 2. Restore using 'custom' to support .slnx extension
 - task: DotNetCoreCLI@2
   displayName: 'Restore Dependencies'
   inputs:
-    command: 'restore'
-    projects: '$(solution)'
+    command: 'custom'
+    custom: 'restore'
+    arguments: '$(solution)'
 
+# 3. Build the solution
 - task: DotNetCoreCLI@2
+  displayName: 'Build Solution'
   inputs:
-    command: 'build'
-    projects: '$(solution)'
-    configuration: '$(buildConfiguration)'
-    arguments: '--no-restore'
-- task: NuGetToolInstaller@1
-  inputs:
-    versionSpec: 
+    command: 'custom'
+    custom: 'build'
+    arguments: '$(solution) --configuration $(buildConfiguration) --no-restore'
+
+# 4. Publish the specific Web Project
+# We set publishWebProjects to false to avoid the legacy .sln scanner
 - task: DotNetCoreCLI@2
+  displayName: 'Publish Web Application'
   inputs:
     command: 'publish'
-    publishWebProjects: true
-    zipAfterPublish: false
-    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+    publishWebProjects: false
+    projects: '$(webProject)'
+    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory) --no-build'
+    zipAfterPublish: true
 
+# 5. Archive and Upload Artifacts
 - task: PublishPipelineArtifact@1
+  displayName: 'Publish Artifacts'
   inputs:
     targetPath: '$(Build.ArtifactStagingDirectory)'
     artifactName: 'CoreWebApp02Drop'
