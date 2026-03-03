@@ -19,14 +19,14 @@ steps:
   displayName: Restore
   inputs:
     command: 'restore'
-    projects: '**/*.csproj'
+    projects: '$(Build.SourcesDirectory)/WebApplication1/WebApplication1.csproj'
 
 # Build project
 - task: DotNetCoreCLI@2
   displayName: Build
   inputs:
     command: 'build'
-    projects: '**/*.csproj'
+    projects: '$(Build.SourcesDirectory)/WebApplication1/WebApplication1.csproj'
     arguments: '--configuration $(buildConfiguration)'
 
 # Publish output
@@ -34,7 +34,7 @@ steps:
   displayName: Publish
   inputs:
     command: 'publish'
-    projects: '**/*.csproj'
+    projects: '$(Build.SourcesDirectory)/WebApplication1/WebApplication1.csproj'
     arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
 
 # Publish build artifacts
