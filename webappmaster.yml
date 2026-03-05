@@ -9,7 +9,7 @@ pool:
 variables:
   # Using the absolute variable $(Build.SourcesDirectory) ensures the agent 
   # starts looking in the right physical folder on the VM.
-  solution: '$(Build.SourcesDirectory)/**/*.sln'
+  solution: '$(Build.SourcesDirectory)/**/*.slnx'
   buildPlatform: 'Any CPU'
   buildConfiguration: 'Release'
 
@@ -19,8 +19,8 @@ steps:
   displayName: 'Checkout Master Branch'
   clean: true
 
-# STEP 2: Optional Debug Step (Removes the guesswork)
-# This will print the file tree to your logs so you can see if the .sln exists
+# STEP 2: Optional Debug Step 
+# This will print the file tree  see if the .sln exists
 - powershell: |
     Write-Host "Searching for solution files in: $(Build.SourcesDirectory)"
     Get-ChildItem -Path $(Build.SourcesDirectory) -Filter *.sln -Recurse
