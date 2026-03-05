@@ -15,7 +15,7 @@ resources:
    - pipeline: 'BuildPipeline'
      project: 'CG-POC-ADOwithAWS'
      source: 'mywebappbuildpublish'
-     branch: 'master'
+     branch: 'main'
 
 stages:
   - stage: Stage_DeployWebApp
