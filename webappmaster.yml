@@ -1,8 +1,5 @@
-# ASP.NET
-# Build and test ASP.NET projects.
-# Add steps that publish symbols, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/apps/aspnet/build-aspnet-4
-
+# ASP.NET Build Pipeline
+# Triggered when changes are made to the master branch
 trigger:
 - master
 
@@ -10,18 +7,35 @@ pool:
   vmImage: 'windows-latest'
 
 variables:
-  solution: '**/*.sln'
+  # Using the absolute variable $(Build.SourcesDirectory) ensures the agent 
+  # starts looking in the right physical folder on the VM.
+  solution: '$(Build.SourcesDirectory)/**/*.sln'
   buildPlatform: 'Any CPU'
   buildConfiguration: 'Release'
 
 steps:
+# STEP 1: Explicitly tell the pipeline to pull the 'master' branch
+- checkout: git://$(System.TeamProject)/$(Build.Repository.Name)@master
+  displayName: 'Checkout Master Branch'
+  clean: true
+
+# STEP 2: Optional Debug Step (Removes the guesswork)
+# This will print the file tree to your logs so you can see if the .sln exists
+- powershell: |
+    Write-Host "Searching for solution files in: $(Build.SourcesDirectory)"
+    Get-ChildItem -Path $(Build.SourcesDirectory) -Filter *.sln -Recurse
+  displayName: 'Debug: Locate Solution File'
+
 - task: NuGetToolInstaller@1
+  displayName: 'Install NuGet'
 
 - task: NuGetCommand@2
+  displayName: 'NuGet Restore'
   inputs:
     restoreSolution: '$(solution)'
 
 - task: VSBuild@1
+  displayName: 'Build Solution'
   inputs:
     solution: '$(solution)'
     msbuildArgs: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactStagingDirectory)"'
@@ -29,6 +43,7 @@ steps:
     configuration: '$(buildConfiguration)'
 
 - task: VSTest@2
+  displayName: 'Run Tests'
   inputs:
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
