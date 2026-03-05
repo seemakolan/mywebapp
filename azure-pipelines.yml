@@ -13,7 +13,7 @@ variables:
 resources:
  pipelines:
    - pipeline: 'BuildPipeline'
-     project: 'ProjectOne'
+     project: 'CG-POC-ADOwithAWS'
      source: 'mywebappbuildpublish'
      branch: 'master'
 
@@ -56,7 +56,7 @@ stages:
                  inputs:
                    WebSiteName: '${{ variables.IISWebSiteName }}'
                    VirtualApplication: '${{ variables.IISWebAppName }}'
-                   Package: '$(Pipeline.Workspace)\BuildPipeline\CoreWebApp02Drop\CoreWebApp02'
+                   Package: '$(Pipeline.Workspace)\BuildPipeline\mywebappDrop\WebApplication1'
                 
                - task: IISWebAppManagementOnMachineGroup@0
                  name: 'StartIIS'
